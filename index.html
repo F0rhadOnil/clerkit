@@ -4550,7 +4550,7 @@ main>.mcat:first-child {
   justify-content: center;
   background: #04281d url("icons/splash-bg.jpg") center / cover no-repeat;
   opacity: 1;
-  transition: opacity .45s cubic-bezier(.45,0,.55,1);
+  transition: opacity .35s cubic-bezier(.45,0,.55,1);
   -webkit-tap-highlight-color: transparent;
   overflow: hidden;
   /* safety net: if the script never runs, the splash still goes away */
@@ -5738,7 +5738,7 @@ html.fcvon,html.fcvon body{overflow:hidden;min-height:0;padding-bottom:0}
     done = true;
     cancelAnimationFrame(raf);
     s.classList.add("out");
-    setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 500);
+    setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 380);
   }
   s.addEventListener("click", end);
 
@@ -5850,7 +5850,7 @@ html.fcvon,html.fcvon body{overflow:hidden;min-height:0;padding-bottom:0}
 
   function loop(now) {
     if (done) return;
-    var t = (now - t0) / 1000 * 1.6;   /* 4s timeline played 1.6x faster = 2.5s */
+    var t = .3 + (now - t0) / 1000 * 2.3;   /* starts at .3 so the logo shows at once; about 1.6s */
     if (t >= 3.95) {
       render(4);
       if (!fin) { fin = true; end(); }
@@ -5865,7 +5865,7 @@ html.fcvon,html.fcvon body{overflow:hidden;min-height:0;padding-bottom:0}
     try {
       build();
       if (rm) { render(4); setTimeout(end, 400); return; }
-      t0 = performance.now(); render(0); raf = requestAnimationFrame(loop);
+      t0 = performance.now(); render(.3); raf = requestAnimationFrame(loop);
     } catch (err) { end(); }
   }
 
@@ -10831,6 +10831,8 @@ html.fcvon,html.fcvon body{overflow:hidden;min-height:0;padding-bottom:0}
     if (!AC)
       return null;
     if (!TAPSND) {
+      /* iPhone: obey the silent switch */
+      try { if (navigator.audioSession) navigator.audioSession.type = "ambient"; } catch (e) {}
       TAPSND = new AC();
       try {
         var bin = atob(TAPMP3), u = new Uint8Array(bin.length);
@@ -10866,7 +10868,7 @@ html.fcvon,html.fcvon body{overflow:hidden;min-height:0;padding-bottom:0}
       if (TAPBUF) {
         var src = c.createBufferSource();
         src.buffer = TAPBUF;
-        g.gain.value = 1;
+        g.gain.value = 0.06;
         src.connect(g);
         src.start(t);
         return;
@@ -10878,7 +10880,7 @@ html.fcvon,html.fcvon body{overflow:hidden;min-height:0;padding-bottom:0}
       o.frequency.setValueAtTime(1250, t);
       o.frequency.exponentialRampToValueAtTime(620, t + 0.05);
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.16, t + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.01, t + 0.004);
       g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
       o.connect(g);
       o.start(t);
