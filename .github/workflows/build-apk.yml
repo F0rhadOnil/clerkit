@@ -1,0 +1,62 @@
+name: Build APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Create Android project
+        run: |
+          mkdir -p app/www
+          cp -r index.html manifest.webmanifest icons app/www/
+          cd app
+          npm init -y
+          npm install @capacitor/core@8 @capacitor/android@8
+          npm install -D @capacitor/cli@8
+          npx cap init Clerkit com.f0rhadonil.clerkit --web-dir www
+          npx cap add android
+
+      - name: Icon, splash and version
+        run: |
+          RES=app/android/app/src/main/res
+          rm -rf $RES/mipmap-anydpi-v26
+          for d in $RES/mipmap-*; do
+            for n in ic_launcher ic_launcher_round ic_launcher_foreground; do
+              cp icons/icon-512.png $d/$n.png
+            done
+          done
+          rm -f $RES/drawable*/splash.png
+          echo '<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#04281d"/></shape>' > $RES/drawable/splash.xml
+          sed -i '/name="AppTheme.NoActionBarLaunch"/a <item name="windowSplashScreenBackground">#04281d</item><item name="windowSplashScreenAnimatedIcon">@android:color/transparent</item>' $RES/values/styles.xml
+          sed -i 's/versionCode 1$/versionCode ${{ github.run_number }}/' app/android/app/build.gradle
+
+      - name: Build signed APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/clerkit.p12"
+          cd app/android
+          ./gradlew assembleRelease \
+            -Pandroid.injected.signing.store.file="$RUNNER_TEMP/clerkit.p12" \
+            -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
+            -Pandroid.injected.signing.key.alias=clerkit \
+            -Pandroid.injected.signing.key.password="$KEYSTORE_PASSWORD"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-apk
+          path: app/android/app/build/outputs/apk/release/*.apk
+          
