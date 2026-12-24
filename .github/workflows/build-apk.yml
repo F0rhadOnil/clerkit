@@ -26,6 +26,7 @@ jobs:
           mkdir -p app/www
           cp -r index.html manifest.webmanifest icons app/www/
           sed -i "s/__APK_BUILD__/${{ github.run_number }}/" app/www/index.html
+          sed -i 's/var APP_VER = "1.0";/var APP_VER = "1.${{ github.run_number }}";/' app/www/index.html
           cd app
           npm init -y
           npm install @capacitor/core@8 @capacitor/android@8
@@ -46,6 +47,7 @@ jobs:
           echo '<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#04281d"/></shape>' > $RES/drawable/splash.xml
           sed -i '/name="AppTheme.NoActionBarLaunch"/a <item name="windowSplashScreenBackground">#04281d</item><item name="windowSplashScreenAnimatedIcon">@android:color/transparent</item>' $RES/values/styles.xml
           sed -i 's/versionCode 1$/versionCode ${{ github.run_number }}/' app/android/app/build.gradle
+          sed -i 's/versionName "1.0"/versionName "1.${{ github.run_number }}"/' app/android/app/build.gradle
 
       - name: Build signed APK
         env:
