@@ -1,6 +1,6 @@
 /* Clerkit service worker — অফলাইনে চলার জন্য ফাইল জমা রাখে।
    নতুন সংস্করণ দিলে নিচের VERSION বদলান (যেমন v2); তখন অ্যাপে "নতুন সংস্করণ" বার আসবে। */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = 'clerkit-' + VERSION;
 const FILES = [
   './',
