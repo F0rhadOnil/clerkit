@@ -12878,5 +12878,22 @@ function unicodeToBijoy(s) {
     .catch(function () {});
 })();
 </script>
+<!-- APK-তে ফাইল সেভ: blob ডাউনলোড ফোনের Download ফোল্ডারে যায় (ব্রাউজারে কোনো বদল নেই) -->
+<script>
+(function () {
+  var click = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function () {
+    var name = this.download, href = this.href;
+    if (!window.ClerkitSave || !name || String(href).indexOf("blob:") !== 0) return click.call(this);
+    fetch(href).then(function (r) { return r.blob(); }).then(function (b) {
+      var f = new FileReader();
+      f.onload = function () {
+        window.ClerkitSave.save(name, b.type || "application/octet-stream", String(f.result).split(",")[1] || "");
+      };
+      f.readAsDataURL(b);
+    }).catch(function () { alert("ফাইল সেভ করা যায়নি"); });
+  };
+})();
+</script>
 </body>
 </html>
