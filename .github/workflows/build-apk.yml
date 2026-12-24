@@ -49,6 +49,32 @@ jobs:
           sed -i 's/versionCode 1$/versionCode ${{ github.run_number }}/' app/android/app/build.gradle
           sed -i 's/versionName "1.0"/versionName "1.${{ github.run_number }}"/' app/android/app/build.gradle
 
+      - name: Phone back button
+        run: |
+          cat > app/android/app/src/main/java/com/f0rhadonil/clerkit/MainActivity.java <<'JAVA'
+          package com.f0rhadonil.clerkit;
+
+          import android.os.Bundle;
+          import android.webkit.WebView;
+          import androidx.activity.OnBackPressedCallback;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+                      @Override
+                      public void handleOnBackPressed() {
+                          WebView web = getBridge().getWebView();
+                          if (web.canGoBack()) web.goBack();
+                          else finish();
+                      }
+                  });
+              }
+          }
+          JAVA
+
       - name: Build signed APK
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
