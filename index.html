@@ -8749,6 +8749,8 @@ html.fcvon,html.fcvon body{overflow:hidden;min-height:0;padding-bottom:0}
     b.setAttribute("aria-expanded", s === "open" ? "true" : "false");
     if (s === "open")
       gmBuild();
+    // ক্লিকের সব কাজ শেষ হওয়ার পর Back-এর হিসাব মেলানো
+    setTimeout(hsync, 0);
   }
 
   // এই IIFE-র কাজ: সাইড মেনু "strip" অবস্থায় (শুধু আইকন) আঙুল চেপে বা সরিয়ে আইকনের নাম একটি বাক্সে দেখানো। (function () {...})() মানে ফাংশন বানিয়েই সঙ্গে সঙ্গে চালানো, যাতে ভেতরের ভেরিয়েবল বাইরে না ছড়ায়।
@@ -9697,7 +9699,7 @@ html.fcvon,html.fcvon body{overflow:hidden;min-height:0;padding-bottom:0}
   // Does Back have something to do inside the app? (open sheet, Data page, any tab but Search,
   // or a search text / category filter on the Search tab). If not, Back is left to close the app.
   function hLayer() {
-    return !!S.sheet || S.v !== "search" || !!String(S.q).trim() || S.f !== "all";
+    return GM.s === "open" || !!S.sheet || S.v !== "search" || !!String(S.q).trim() || S.f !== "all";
   }
 
   // hsync: ব্রাউজারের history-কে অ্যাপের অবস্থার সঙ্গে মিলিয়ে রাখে। শিট বা পেজ-স্তর খুললে একটা ধাপ যোগ (pushState), সব স্তর বন্ধ হলে history.back()।
@@ -9802,6 +9804,12 @@ html.fcvon,html.fcvon body{overflow:hidden;min-height:0;padding-bottom:0}
       } catch (e) {
         hOn = false;
       }
+      return;
+    }
+    // সাইড মেনু খোলা থাকলে Back শুধু মেনু বন্ধ করে (gmSet পরে hsync চালায়)
+    if (GM.s === "open") {
+      hOn = false;
+      gmSet("hidden");
       return;
     }
     if (!S.sheet && S.v === "data") {
