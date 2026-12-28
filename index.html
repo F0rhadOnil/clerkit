@@ -6275,7 +6275,7 @@ html.fcvon,html.fcvon body{overflow:hidden;min-height:0;padding-bottom:0}
   });
 
   // Application version shown in the UI.
-  var APP_VER = "1.0";
+  var APP_VER = "1.1";
 
   // কী করে: একটি আসল এন্ট্রি থেকে একটি সারি বানায় (ROWS-এর মতো ধাঁচ)।
   // কেন আলাদা: My entries-এ () সরানোর দরকার নেই, তাই সরল সংস্করণ।
@@ -12951,6 +12951,64 @@ function unicodeToBijoy(s) {
       f.readAsDataURL(b);
     }).catch(function () { alert("ফাইল সেভ করা যায়নি"); });
   };
+})();
+</script>
+<!-- কনভার্টারের বক্স টেনে ছোট-বড় করা (দুবার ট্যাপ = লেখার মাপে) -->
+<style>
+#fcv .adl-grip{flex:none;align-self:flex-end;position:relative;z-index:1;width:32px;height:32px;margin-top:-32px;touch-action:none;cursor:ns-resize;user-select:none;-webkit-user-select:none}
+#fcv .adl-grip::before{content:"";position:absolute;right:5px;bottom:5px;width:13px;height:13px;opacity:.65;background:repeating-linear-gradient(135deg,transparent 0 3px,#ffcc00 3px 4.5px);clip-path:polygon(100% 0,100% 100%,0 100%)}
+#fcv.rz #adl-root{height:auto;min-height:100%}
+#fcv.rz .adl-bar{position:static}
+</style>
+<script>
+(function () {
+  var f = document.getElementById("fcv");
+  if (!f) return;
+  function cards() {
+    return Array.prototype.filter.call(f.querySelectorAll(".adl-card"), function (c) { return c.offsetHeight > 0; });
+  }
+  function set(c, h) { c.style.flex = "none"; c.style.height = Math.max(184, Math.round(h)) + "px"; }
+  function freeze() {
+    var list = cards(), hs = list.map(function (c) { return c.offsetHeight; });
+    f.classList.add("rz");
+    list.forEach(function (c, i) { set(c, hs[i]); });
+  }
+  Array.prototype.forEach.call(f.querySelectorAll("textarea.adl-ta-s"), function (ta) {
+    var c = ta.closest(".adl-card"), g = document.createElement("div"), y = null, h = 0, last = 0, moved = false;
+    g.className = "adl-grip";
+    g.setAttribute("aria-label", "Resize box");
+    ta.parentNode.insertBefore(g, ta.nextSibling);
+    g.addEventListener("pointerdown", function (e) {
+      y = e.clientY; h = c.offsetHeight; moved = false;
+      g.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+    g.addEventListener("pointermove", function (e) {
+      if (y === null) return;
+      if (!moved && Math.abs(e.clientY - y) < 4) return;
+      if (!moved) { freeze(); moved = true; }
+      set(c, h + e.clientY - y);
+    });
+    g.addEventListener("pointercancel", function () { y = null; });
+    g.addEventListener("pointerup", function () {
+      y = null;
+      if (moved) return;
+      var now = Date.now();
+      if (now - last < 350) {
+        freeze();
+        set(c, c.offsetHeight + ta.scrollHeight - ta.clientHeight);
+        if (ta.scrollHeight <= ta.clientHeight) {
+          var full = c.offsetHeight;
+          set(c, 184);
+          set(c, Math.min(full, 184 + ta.scrollHeight - ta.clientHeight));
+        }
+      }
+      last = now;
+    });
+    ["touchstart", "touchmove", "touchend"].forEach(function (n) {
+      g.addEventListener(n, function (e) { e.stopPropagation(); }, { passive: true });
+    });
+  });
 })();
 </script>
 </body>
