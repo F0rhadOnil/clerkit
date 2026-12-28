@@ -8176,6 +8176,8 @@ html.fcvon,html.fcvon body{overflow:hidden;min-height:0;padding-bottom:0}
     f.style.height = Math.max(160, Math.round(nb - t.getBoundingClientRect().bottom - 6)) + "px";
   }
   window.addEventListener("resize", fcvFit);
+  // কিবোর্ড বন্ধ হয়ে নেভ ফিরে এলে উচ্চতা আবার মাপা (নইলে বাটন নেভের নিচে থাকে)
+  new MutationObserver(fcvFit).observe(document.body, { attributes: true, attributeFilter: ["class"] });
   window.addEventListener("orientationchange", function () {
     setTimeout(fcvFit, 250);
   });
