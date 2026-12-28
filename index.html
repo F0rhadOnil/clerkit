@@ -5671,6 +5671,11 @@ html.fcvon,html.fcvon body{overflow:hidden;min-height:0;padding-bottom:0}
 #fcv .adl-bar{position:static;margin-top:0}
 #fcv #b,#fcv #bj-word{min-height:52px}
 #fcv #m,#fcv #bj-m{margin:0 0 8px;padding:8px 12px}
+/* ফিক্স: লেখা বসালেও Create Word File বাটন যেন নেভ বারের নিচে না যায় */
+#fcv #adl-root{height:100%;min-height:0}
+#fcv .adl-main{min-height:0}
+#fcv .adl-ta,#fcv .adl-ta.adl-ta-s{flex:1 1 0;height:0}
+#fcv .adl-bar{position:sticky;bottom:0;flex:none;z-index:2}
 #fcv[hidden]{display:none!important}
 </style>
 </head>
