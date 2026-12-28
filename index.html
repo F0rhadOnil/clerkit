@@ -12863,24 +12863,67 @@ function unicodeToBijoy(s) {
 
 })();
 </script>
-<!-- APK আপডেট বার্তা: শুধু APK-তে কাজ করে (বিল্ডের সময় নম্বর বসে) -->
+<!-- APK আপডেট বার্তা: অ্যাপের ভেতরেই ডাউনলোড ও ইনস্টল (বিল্ডের সময় নম্বর বসে) -->
 <script>
 (function () {
   var BUILD = "__APK_BUILD__";
   if (!/^\d+$/.test(BUILD)) return;
-  fetch("https://api.github.com/repos/F0rhadOnil/clerkit/releases/latest", {cache: "no-store"})
+  var LEN = 263.9;
+
+  function show(url, ver) {
+    var w = document.createElement("div");
+    w.style.cssText = "position:fixed;inset:0;z-index:2147482000;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55);font-family:system-ui,sans-serif";
+    w.innerHTML =
+      '<div role="dialog" aria-modal="true" style="width:100%;max-width:440px;margin:12px;margin-bottom:calc(16px + env(safe-area-inset-bottom,0px));padding:22px 18px;border-radius:22px;background:#04281d;border:1px solid #FACC15;color:#fff;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.5)">' +
+      '<div data-ring style="display:none;position:relative;width:104px;height:104px;margin:0 auto 14px">' +
+      '<svg viewBox="0 0 100 100" width="104" height="104" style="transform:rotate(-90deg)"><circle cx="50" cy="50" r="42" fill="none" stroke="rgba(250,204,21,.2)" stroke-width="8"/>' +
+      '<circle data-arc cx="50" cy="50" r="42" fill="none" stroke="#FACC15" stroke-width="8" stroke-linecap="round" stroke-dasharray="' + LEN + '" stroke-dashoffset="' + LEN + '" style="transition:stroke-dashoffset .25s"/></svg>' +
+      '<b data-pct style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:20px">0%</b></div>' +
+      '<div data-title style="font-size:18px;font-weight:700"></div>' +
+      '<div data-sub style="font-size:13px;color:#cfe3dc;margin-top:6px"></div>' +
+      '<button data-go style="width:100%;margin-top:16px;padding:13px;border:0;border-radius:14px;background:#FACC15;color:#04281d;font:700 15px system-ui,sans-serif"></button>' +
+      '<button data-later style="width:100%;margin-top:6px;padding:10px;border:0;background:none;color:#cfe3dc;font:600 14px system-ui,sans-serif">পরে</button></div>';
+    document.body.appendChild(w);
+    function q(n) { return w.querySelector("[data-" + n + "]"); }
+    var ring = q("ring"), arc = q("arc"), pct = q("pct"), title = q("title"), sub = q("sub"), go = q("go"), later = q("later");
+    var action;
+
+    function view(t, s, label, fn, busy) {
+      title.textContent = t; sub.textContent = s;
+      go.textContent = label || ""; action = fn;
+      go.style.display = label ? "" : "none";
+      later.style.display = busy ? "none" : "";
+      ring.style.display = busy ? "block" : "none";
+    }
+    function download() {
+      if (!window.ClerkitSave || !window.ClerkitSave.update) {
+        view("এই ভার্সনে আপডেট করা যাচ্ছে না", "নতুন APK একবার হাতে ইনস্টল করুন");
+        return;
+      }
+      window.ckProgress(0);
+      window.ClerkitSave.update(url);
+    }
+    window.ckProgress = function (n) {
+      if (n === -1) return view("ডাউনলোড হয়নি", "ইন্টারনেট দেখে আবার চেষ্টা করুন", "আবার চেষ্টা", download);
+      if (n === -2) return view("অনুমতি দরকার (শুধু একবার)", "Allow from this source চালু করে ফিরে আসুন, ডাউনলোড নিজে শুরু হবে", "অনুমতি দিন", download);
+      if (n >= 100) return view("ডাউনলোড সম্পন্ন", "Android-এর বক্সে Update চাপুন", "ইনস্টল করুন", function () { window.ClerkitSave.install(); });
+      view("আপডেট ডাউনলোড হচ্ছে…", "অ্যাপটি খোলা রাখুন", "", null, true);
+      pct.textContent = n + "%";
+      arc.style.strokeDashoffset = LEN * (1 - n / 100);
+    };
+    go.onclick = function () { if (action) action(); };
+    later.onclick = function () { w.remove(); };
+    if (ring.animate) ring.animate([{ opacity: 1 }, { opacity: .65 }, { opacity: 1 }], { duration: 1400, iterations: Infinity });
+    view("নতুন আপডেট এসেছে", "Clerkit 1." + ver, "আপডেট", download);
+  }
+
+  fetch("https://api.github.com/repos/F0rhadOnil/clerkit/releases/latest", { cache: "no-store" })
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (d) {
-      if (!d || !(parseInt(String(d.tag_name).slice(1), 10) > +BUILD)) return;
+      var ver = d && parseInt(String(d.tag_name).slice(1), 10);
+      if (!(ver > +BUILD)) return;
       var a = (d.assets || []).filter(function (x) { return /\.apk$/.test(x.name); })[0];
-      if (!a) return;
-      var box = document.createElement("div");
-      box.style.cssText = "position:fixed;left:12px;right:12px;bottom:90px;z-index:2147482000;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:#04281d;border:1px solid #FACC15;color:#fff;font:600 14px system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.4)";
-      box.innerHTML = '<span style="flex:1">নতুন আপডেট এসেছে</span><button style="background:none;border:0;color:#cfe3dc;font:inherit">পরে</button><button style="background:#FACC15;border:0;border-radius:10px;padding:8px 14px;color:#04281d;font:inherit">আপডেট</button>';
-      var b = box.querySelectorAll("button");
-      b[0].onclick = function () { box.remove(); };
-      b[1].onclick = function () { location.href = a.browser_download_url; };
-      document.body.appendChild(box);
+      if (a) show(a.browser_download_url, ver);
     })
     .catch(function () {});
 })();
